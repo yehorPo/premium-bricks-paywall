@@ -1,0 +1,56 @@
+# SwiftLint config. Formatting is SwiftFormat's job (see .swiftformat); SwiftLint guards correctness and style.
+
+included:
+  - PremiumBricks
+  - PremiumBricksTests
+  - PremiumBricksUITests
+  - Packages/DesignSystem/Sources
+  - Packages/DesignSystem/Tests
+excluded:
+  - "**/.build"
+
+opt_in_rules:
+  - closure_spacing
+  - contains_over_first_not_nil
+  - discouraged_optional_boolean
+  - empty_count
+  - empty_string
+  - explicit_init
+  - fatal_error_message
+  - first_where
+  - force_unwrapping
+  - last_where
+  - modifier_order
+  - private_swiftui_state
+  - redundant_nil_coalescing
+  - toggle_bool
+  - unneeded_parentheses_in_closure_argument
+  - vertical_whitespace_closing_braces
+  - yoda_condition
+
+disabled_rules:
+  - trailing_comma # SwiftFormat owns commas (`--commas inline`) and import order (`--importgrouping testable-last`).
+
+line_length:
+  warning: 150
+  error: 200
+  ignores_comments: true
+  ignores_urls: true
+
+identifier_name:
+  # Spacing tokens use the usual t-shirt scale (DSSpacing.s, .m, .l, …).
+  excluded: [id, x, y, ok, xs, s, m, l, xl]
+
+type_name:
+  excluded: [ID]
+
+cyclomatic_complexity:
+  ignores_case_statements: true # Exhaustive mapping switches are tables, not branching logic.
+
+file_length:
+  warning: 400
+  error: 600
+
+type_body_length:
+  warning: 300
+  error: 450

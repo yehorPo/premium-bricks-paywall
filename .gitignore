@@ -1,0 +1,16 @@
+# Xcode
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+*.xcresult
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# macOS
+.DS_Store
+
+# Claude Code: personal, machine-specific settings stay local (shared ones live in .claude/settings.json)
+.claude/settings.local.json

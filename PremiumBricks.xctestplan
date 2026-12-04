@@ -1,0 +1,58 @@
+{
+  "configurations" : [
+    {
+      "id" : "5E1F0C2A-7B7D-4C59-9A0E-2D6A1B8C3F01",
+      "name" : "Default",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : {
+      "targets" : [
+        {
+          "containerPath" : "container:PremiumBricks.xcodeproj",
+          "identifier" : "B1A000000000000000000001",
+          "name" : "PremiumBricks"
+        },
+        {
+          "containerPath" : "container:Packages\/DesignSystem",
+          "identifier" : "DesignSystem",
+          "name" : "DesignSystem"
+        }
+      ]
+    },
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:PremiumBricks.xcodeproj",
+      "identifier" : "B1A000000000000000000001",
+      "name" : "PremiumBricks"
+    }
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:PremiumBricks.xcodeproj",
+        "identifier" : "B1B000000000000000000001",
+        "name" : "PremiumBricksTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:Packages\/DesignSystem",
+        "identifier" : "DesignSystemTests",
+        "name" : "DesignSystemTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:PremiumBricks.xcodeproj",
+        "identifier" : "B1C000000000000000000001",
+        "name" : "PremiumBricksUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

@@ -1,0 +1,33 @@
+# SwiftFormat config. Run `swiftformat .` from the repo root, or `swiftformat --lint .` to check without changing files.
+# In Claude Code sessions the format-swift hook (.claude/hooks) runs it on every Swift file Claude edits.
+# Options encode the conventions the code already follows, so formatting never fights review.
+
+--swiftversion 6.0
+--exclude **/.build,**/DerivedData,PremiumBricks.xcodeproj
+
+# Layout
+--indent 4
+--maxwidth 150
+--wraparguments before-first
+--wrapparameters before-first
+--wrapcollections before-first
+--closingparen balanced
+--ifdef no-indent
+--elseposition same-line
+--guardelse auto
+
+# Style
+--commas inline
+--semicolons never
+--patternlet hoist
+--self remove
+# OSLog interpolations are autoclosures: `self.` there is required, not redundant.
+--selfrequired info,debug,notice,error,fault,warning,trace,critical,log
+--importgrouping testable-last
+--stripunusedargs closure-only
+--header ignore
+
+# `try` stays next to the call that throws: DI factories read as a list of dependencies.
+--disable hoistTry
+# `func resolve<Service>(_ type: Service.Type)` reads better than `(some Any).Type`.
+--disable opaqueGenericParameters
