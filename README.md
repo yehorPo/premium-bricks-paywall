@@ -1,7 +1,5 @@
 # Premium Bricks — subscription paywall
 
-A SwiftUI build of the **Premium Bricks** paywall from the test-task Figma file. Premium Bricks is a LEGO-crate subscription with monthly and yearly plans. The paywall is the first screen at launch. Purchase, restore and the legal links are stubs, and every state can be reached from a running build.
-
 | | |
 |---|---|
 | Platform | iOS 16.0+, iPhone, portrait. Liquid Glass on iOS 26, material fallbacks below |
@@ -78,38 +76,13 @@ Why it is built this way:
 
 ### Design system (`Packages/DesignSystem`)
 
-Every visual element on screen comes from the package.
-
-- **Tokens:** colours, spacing, radii, sizes, motion, icons and typography. Each text style pairs an Apple text style (so Dynamic Type works) with Figma's line height. SwiftUI renders text at the font's natural line height, which is about 2 pt shorter per line than Figma. `dsTextStyle` adds the missing leading, so line boxes match Figma and still scale with Dynamic Type.
-- **Components:** `DSButton`, `DSLinkButton`, `DSCloseButton`, `DSPlanCard`, `DSRadioIndicator`, `DSBadge`, `DSFeatureList`, `DSSkeleton`, `DSStatusCard`, `DSHeroScrollLayout`, `DSText`.
-- **Overlays:**
-  - A feature describes its feedback as a value: `DSOverlay.progress`, `.popup` or `.toast`.
-  - `dsOverlay` renders it, including transitions and Liquid Glass.
-  - Blocking overlays hide the content below from VoiceOver, are modal and support the Escape gesture.
-- **Liquid Glass (iOS 26):**
-  - Surfaces use `glassEffect` inside a `GlassEffectContainer`.
-  - `glassEffectID` morphs the restore HUD into its result popup.
-  - Popup buttons use the `.glass` and `.glassProminent` styles, and the toast is interactive glass.
-  - Before iOS 26 the surfaces fall back to `ultraThinMaterial` with a matched-geometry morph. Under Reduce Transparency they turn opaque.
-- **Gallery:** Debug menu → *Design system gallery* shows every token and component, including live overlay demos.
-
-The layout was checked against Figma on an iPhone 16e, which is 390 pt wide like the Figma frame. Element positions and heights are within 1 pt of the design.
+Every visual element comes from the package. It holds tokens (colours, spacing, typography with Figma line heights and Dynamic Type) and components. Overlays use Liquid Glass on iOS 26 and fall back to materials below. A gallery of all of it opens from the debug menu.
 
 ## Assumptions: what was unclear
 
-- **"Save 30%" doesn't match the prices.** $129.99 a year against 12 × $14.99 = $179.88 is a 27.7% saving. The badge is computed from the products and rounded down to "Save 27%", so the claim is never overstated.
-- **Default plan:** Monthly, as in the first Figma frame. The CTA follows the selected plan: "Start Free Trial" for monthly (it has a 7-day trial) and "Continue" for yearly.
-- **Close button:** the Figma frame includes a 54 pt status bar. The button is pinned to the safe area instead, so it sits just below the status bar on every device.
-- **Prices:** the stub products are in USD. With StoreKit, `Product.displayPrice` would localise them.
-- **Legal links:**
-  - Terms of Use opens Apple's standard EULA, which is the usual choice for auto-renewable subscriptions.
-  - Privacy Policy opens an `example.com` placeholder, because a privacy policy is specific to the product.
-- **After the paywall:** a placeholder home screen (free or premium) gives purchase and close a visible outcome. "See Premium Plans" brings the paywall back.
-- **Light appearance only.**
-  - The Figma file is light-only, and the hero artwork has its light background baked in.
-  - The app therefore opts out of dark mode (`UIUserInterfaceStyle = Light`).
-  - The colour tokens already carry dark values, ready for when the artwork gets a dark variant.
-- Portrait iPhone only, like the Figma frames. The stub keeps entitlements in memory for the session. The debug menu is compiled into Debug builds only.
+- **"Save 30%" doesn't match the prices.** $129.99 a year is a 27.7% saving against 12 × $14.99, so the badge is computed from the products and shows "Save 27%".
+- **Light appearance only.** The hero artwork has a light background baked in, so the app opts out of dark mode.
+- **Legal links.** Terms opens Apple's standard EULA, and Privacy opens a placeholder URL.
 
 ## Testing
 
@@ -126,51 +99,4 @@ The layout was checked against Figma on an iPhone 16e, which is 390 pt wide like
 
 ## How AI was used
 
-I built this with Claude Code as a pair programmer. The workspace it ran in is committed under `.claude/` and described at the end of this section.
-
-**Delegated to the AI:**
-- the scaffolding of the architecture and the DI container
-- the design-system components and the tests
-- reading the Figma specs into tokens
-- driving the iOS simulator to check every state and record the walkthrough
-- the first drafts of this README
-
-**Checked against the running app, not taken on trust:**
-- Every state in the table above was walked on an iOS 26 simulator and recorded on video.
-- The layout was measured against the Figma frame.
-- What VoiceOver reads was checked through the native accessibility tree.
-- Each fix below was confirmed with the same measurement or test that exposed the problem.
-
-**Where the AI got it wrong, and how it was caught:**
-- **Line heights.** The first version used plain fonts, so text came out about 2 pt shorter per line than Figma and the whole screen drifted. Measuring the simulator layout against Figma exposed it. The `DSTextStyle` line-height model fixed it.
-- **Restarting the paywall.** "Restart paywall" hung on the skeleton, because SwiftUI reused the old view and its `.task` never started the new view model. Fixed with an explicit view identity and a `start()` that resumes a cancelled load. Both have tests.
-- **Dead-end retry.** Restricted payments offered "Try Again", which could never succeed. `PurchaseError.isRetryable` now decides when retry is offered.
-- **Accessibility assumptions.** The first UI tests assumed the XCUITest tree is what VoiceOver reads. On iOS 26 it isn't: it also lists hidden elements that carry identifiers. Checking the native accessibility tree instead found a real bug: a loading button lost its title and was read as "1, button". Buttons now keep their title and report "In progress" while loading.
-- **Layout shift.** The error card overflowed the space it reserves by about 3 pt and pushed the CTA down. This was caught on the simulator.
-- **Dark mode.** The colour tokens adapt to dark mode, but the hero artwork doesn't. In dark mode the title disappeared into the artwork's light background. Switching the simulator to dark during the final check exposed it.
-
-### The AI workspace (`.claude/`)
-
-The setup Claude Code worked in is committed, so it can be reviewed and reused for the next feature.
-
-| Path | What it does |
-|---|---|
-| `.claude/CLAUDE.md` | Project context: constraints, architecture rules, commands, how to reach each state, and lessons learned during the build |
-| `.claude/rules/` | Architecture, design-system, testing and Swift rules. Each loads only when Claude works on the files it covers |
-| `.claude/skills/` | Step-by-step procedures: `add-paywall-state`, `create-ds-component`, `scaffold-feature`, `figma-to-tokens`, `verify-on-simulator` |
-| `.claude/agents/` | Subagents with narrow briefs: two read-only reviewers (`architecture-reviewer`, `design-system-guardian`), plus `test-engineer` and `simulator-qa` |
-| `.claude/settings.json`, `.claude/hooks/` | After each edit, SwiftFormat and SwiftLint run on the changed Swift file, and `ds-guard` rejects raw colours, fonts and layout numbers in feature code. Commits and pushes ask first. Force pushes and `git reset --hard` are denied |
-| `.mcp.json` | The argent MCP server (`@swmansion/argent`), which drives the iOS simulator |
-
-Personal settings (`.claude/settings.local.json`) stay out of the repo.
-
-## Next steps
-
-- **StoreKit 2 `PurchaseService`:**
-  - load products with `Product.products(for:)`;
-  - buy with `purchase()` and verify the transaction;
-  - restore with `AppStore.sync()` and `Transaction.currentEntitlements`;
-  - listen to `Transaction.updates`.
-- **String Catalog.** Every string already has a stable key and an English default.
-- **Dark mode.** Add dark hero artwork, then turn dark mode back on.
-- **Snapshot tests** for the design-system components across text sizes.
+I built this with Claude Code as a pair programmer. The workspace it ran in is committed under `.claude/`.
